@@ -77,7 +77,7 @@ document.querySelectorAll(".creation-marquee").forEach((gallery) => {
   gallery.addEventListener("wheel", pause, {passive:true});
   gallery.addEventListener("touchstart", pause, {passive:true});
   gallery.addEventListener("touchmove", pause, {passive:true});
-  gallery.addEventListener("scroll", () => { normalize(); pause(); }, {passive:true});
+  gallery.addEventListener("scroll", normalize, {passive:true});
   const animate = (time) => {
     if (lastTime && !dragging && time >= pausedUntil) {
       const elapsed = Math.min((time - lastTime) / 1000, 0.05);
