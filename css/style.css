@@ -26,3 +26,8 @@
 /* Rectangular return button on category pages */
 .category-back{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;background:var(--green);color:#fff;border:1px solid var(--green);border-radius:3px;text-decoration:none;transition:background .2s ease,border-color .2s ease}
 .category-back:hover{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+
+/* One consistent style for every return link */
+.return-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:11px 18px;background:var(--green);color:#fff;border:1px solid var(--green);border-radius:3px;font:600 11px var(--sans);line-height:1;text-decoration:none;white-space:nowrap;transition:background .2s ease,border-color .2s ease}
+.return-button:hover,.return-button:focus-visible{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+.category-hero .return-button{margin-bottom:26px}
