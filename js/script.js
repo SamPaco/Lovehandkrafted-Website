@@ -26,8 +26,18 @@ if (year) year.textContent = new Date().getFullYear();
 document.querySelectorAll(".creation-marquee").forEach((gallery) => {
   const track = gallery.querySelector(".creation-track");
   if (!track || !track.children.length) return;
+
   const originalItems = Array.from(track.children);
   originalItems.forEach((item) => track.appendChild(item.cloneNode(true)));
+
+  // Measure the exact distance between repeated sets. Dividing scrollWidth
+  // by two is inaccurate because the flex gap between the sets is counted once.
+  const cycleWidth = () => {
+    const firstClone = track.children[originalItems.length];
+    return firstClone ? firstClone.offsetLeft - track.children[0].offsetLeft : 0;
+  };
+
+  // "left" means the images travel left across the screen.
   const direction = gallery.dataset.direction === "left" ? 1 : -1;
   let pausedUntil = 0;
   let lastTime = 0;
@@ -36,16 +46,29 @@ document.querySelectorAll(".creation-marquee").forEach((gallery) => {
   let scrollStart = 0;
   let moved = false;
   const speed = 22;
-  const halfWidth = () => track.scrollWidth / 2;
+
   const normalize = () => {
-    const half = halfWidth();
-    if (half <= 0) return;
-    if (direction < 0 && gallery.scrollLeft <= 0) gallery.scrollLeft += half;
-    if (direction > 0 && gallery.scrollLeft >= half) gallery.scrollLeft -= half;
+    const distance = cycleWidth();
+    if (!distance) return;
+
+    if (direction < 0 && gallery.scrollLeft <= 0) {
+      gallery.scrollLeft += distance;
+    } else if (direction > 0 && gallery.scrollLeft >= distance) {
+      gallery.scrollLeft -= distance;
+    }
   };
-  if (direction < 0) gallery.scrollLeft = halfWidth();
-  const pause = () => { pausedUntil = performance.now() + 2000; };
+
+  const pause = () => {
+    pausedUntil = performance.now() + 2000;
+  };
+
+  // Wait for layout before setting the starting position and measuring the loop.
+  requestAnimationFrame(() => {
+    if (direction < 0) gallery.scrollLeft = cycleWidth();
+  });
+
   gallery.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
     dragging = true;
     moved = false;
     pointerStart = event.clientX;
@@ -53,31 +76,39 @@ document.querySelectorAll(".creation-marquee").forEach((gallery) => {
     gallery.classList.add("is-dragging");
     pause();
   });
+
   window.addEventListener("pointermove", (event) => {
     if (!dragging) return;
     const delta = event.clientX - pointerStart;
     if (Math.abs(delta) > 4) moved = true;
     gallery.scrollLeft = scrollStart - delta;
+    normalize();
     pause();
   });
-  window.addEventListener("pointerup", () => {
+
+  const endDrag = () => {
     if (!dragging) return;
     dragging = false;
     gallery.classList.remove("is-dragging");
     pause();
-  });
-  gallery.addEventListener("pointercancel", () => {
-    dragging = false;
-    gallery.classList.remove("is-dragging");
-    pause();
-  });
+  };
+
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+
   gallery.addEventListener("click", (event) => {
-    if (moved) { event.preventDefault(); event.stopPropagation(); moved = false; }
+    if (moved) {
+      event.preventDefault();
+      event.stopPropagation();
+      moved = false;
+    }
   }, true);
-  gallery.addEventListener("wheel", pause, {passive:true});
-  gallery.addEventListener("touchstart", pause, {passive:true});
-  gallery.addEventListener("touchmove", pause, {passive:true});
-  gallery.addEventListener("scroll", normalize, {passive:true});
+
+  gallery.addEventListener("wheel", pause, { passive: true });
+  gallery.addEventListener("touchstart", pause, { passive: true });
+  gallery.addEventListener("touchmove", pause, { passive: true });
+  gallery.addEventListener("scroll", normalize, { passive: true });
+
   const animate = (time) => {
     if (lastTime && !dragging && time >= pausedUntil) {
       const elapsed = Math.min((time - lastTime) / 1000, 0.05);
@@ -87,5 +118,8 @@ document.querySelectorAll(".creation-marquee").forEach((gallery) => {
     lastTime = time;
     requestAnimationFrame(animate);
   };
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(animate);
+
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    requestAnimationFrame(animate);
+  }
 });
