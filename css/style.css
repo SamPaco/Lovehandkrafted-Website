@@ -48,3 +48,6 @@
 .creation-track>a:hover img{transform:scale(1.045)}
 @media(max-width:600px){.creation-rows{gap:28px}.creation-row-heading h3{font-size:20px}.creation-track{gap:10px}.creation-track>a{flex-basis:72vw;height:190px}}
 @media(prefers-reduced-motion:reduce){.creation-marquee{scroll-behavior:auto}}
+
+/* Clear title for the business story section */
+.story-section-title{font:500 28px/1.2 var(--serif);letter-spacing:-.5px;color:var(--green-dark);margin:0 0 18px}
